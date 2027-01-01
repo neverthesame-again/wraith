@@ -1,0 +1,46 @@
+# --- External tool binaries (large; fetch separately, see TOOLS.md) ---
+tools-bin/
+*.exe
+
+# --- Scan outputs / run artifacts (may contain target data) ---
+wraith-out/
+wraith-out-*/
+*.sarif
+audit-*.jsonl
+report-*.html
+report-*.md
+report-*.json
+
+# --- Downloads / scratch ---
+.dltmp/
+targets/
+*.zip
+*.tgz
+*.tar.gz
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# --- Node (if a JS target is vendored locally) ---
+node_modules/
+
+# --- Secrets / local config (never commit) ---
+.env
+*.env
+*.local.yaml
+secrets.*
+*credential*
+id_rsa*
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

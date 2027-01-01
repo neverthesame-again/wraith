@@ -1,0 +1,19 @@
+# ---- WRAITH dependencies ----
+# The engine runs with ZERO of these (pure-stdlib fallback). Each one just makes
+# WRAITH better. Install what you want.
+
+# nicer HTTP (connection pooling, redirect history). Falls back to urllib if absent.
+requests>=2.28
+
+# richer TLS certificate parsing (issuer/SANs/expiry). Falls back to basic ssl if absent.
+cryptography>=40.0
+
+# DNS record enumeration (A/AAAA/MX/NS/TXT). Optional.
+dnspython>=2.3
+
+# YAML config files. Optional (defaults apply without it).
+PyYAML>=6.0
+
+# the web command center (serve the Three.js UI + live WebSocket). Optional.
+fastapi>=0.110
+uvicorn[standard]>=0.27

@@ -1,0 +1,33 @@
+# WRAITH engine configuration (all values optional; these are the defaults).
+# Pass with:  python -m wraith scan <target> --config config/wraith.yaml
+
+intensity: safe            # safe | active | aggressive  (active+ needs --authorize)
+rps: 4.0                   # global requests-per-second ceiling (be a good neighbour)
+concurrency: 6             # max parallel worker threads
+timeout: 12.0              # per-request read timeout (s)
+connect_timeout: 6.0
+user_agent: "WRAITH/1.0 (+security-assessment; authorized-use-only)"
+max_crawl_pages: 60
+max_crawl_depth: 2
+follow_redirects: true
+verify_tls: false          # we INSPECT bad certs and report them, not hard-fail
+output_dir: "./wraith-out"
+enable_external_tools: true
+extra_headers: {}          # e.g. { "X-API-Key": "<key-for-your-own-app>" }
+
+# Authenticated scanning (test behind a login). Pick ONE mode; omit for none.
+# Credentials are applied before recon and never written to the audit log.
+auth: {}
+#  mode: form                     # none | basic | bearer | header | cookie | form
+#  # --- basic ---       username/password
+#  # --- bearer ---      token: "<jwt-or-opaque-token>"
+#  # --- header ---      header: "X-API-Key"   value: "<key>"
+#  # --- cookie ---      cookie: "sid=abc; csrf=def"
+#  # --- form ---        login_url, username, password, user_field, pass_field, success, extra_fields
+#  login_url: "https://app.example/login"
+#  username: "you"
+#  password: "<password-for-your-own-app>"
+#  user_field: "username"
+#  pass_field: "password"
+#  verify_url: "https://app.example/dashboard"   # authed-only URL to confirm the session
+#  verify_indicator: "Sign out"                  # string expected when logged in

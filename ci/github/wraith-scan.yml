@@ -1,0 +1,78 @@
+# WRAITH DAST scan — GitHub Actions template.
+#
+# Copy this file to .github/workflows/wraith-scan.yml in the repo that owns the
+# target application. It runs WRAITH against a staging/production URL YOU control
+# and uploads the results to GitHub code scanning (Security tab) as SARIF.
+#
+# IMPORTANT: --authorize attests that you own or are permitted to test the URL in
+# TARGET_URL. Only scan systems you are authorized to test. Point this at your own
+# staging environment, not third-party sites.
+#
+# Set a repo variable or secret TARGET_URL (Settings → Secrets and variables →
+# Actions). The workflow is manual + weekly by default — not on every push — so a
+# production scan is a deliberate act.
+
+name: WRAITH security scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target URL to assess (defaults to the TARGET_URL variable)"
+        required: false
+      intensity:
+        description: "safe | active | aggressive"
+        required: false
+        default: "active"
+  schedule:
+    - cron: "0 6 * * 1"   # 06:00 UTC every Monday
+
+permissions:
+  contents: read
+  security-events: write   # required to upload SARIF to code scanning
+
+jobs:
+  wraith:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo (containing the wraith/ package)
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install WRAITH dependencies
+        run: python -m pip install --upgrade pip requests pyyaml cryptography
+
+      # Optional: install external scanners so the self-building roster expands.
+      # - name: Install nuclei
+      #   uses: projectdiscovery/nuclei-action@main
+
+      - name: Run WRAITH
+        env:
+          TARGET_URL: ${{ github.event.inputs.target || vars.TARGET_URL }}
+          INTENSITY: ${{ github.event.inputs.intensity || 'active' }}
+        run: |
+          test -n "$TARGET_URL" || { echo "Set the TARGET_URL variable or input"; exit 1; }
+          python -m wraith scan "$TARGET_URL" \
+            --authorize \
+            --attest "CI scan from ${GITHUB_REPOSITORY}@${GITHUB_SHA} (owner-authorized)" \
+            --intensity "$INTENSITY" \
+            --out wraith-out \
+            --fail-on high
+        # exit 3 = findings at/above 'high' were found → the job fails (gate).
+
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: wraith-out
+
+      - name: Archive full reports (JSON / Markdown / HTML / audit)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wraith-report
+          path: wraith-out/
